@@ -245,7 +245,7 @@ code { font-family: 'Space Grotesk', monospace; }
       <span>Next.js 14</span> • <span>TypeScript</span> • <span>Supabase</span> • <span>Tailwind CSS</span>
     </div>
     <h1>MiniGames <span>Platform</span></h1>
-    <p>全棧線上迷你遊戲平台 — 12款經典與原創遊戲、自定認證、全球排行榜、反作弊系統</p>
+    <p>全棧線上迷你遊戲平台 — 12款經典與原創遊戲、自定認證、全球排行榜、反作弊系統、每日目標</p>
     <div class="hero-buttons">
       <button class="btn btn-primary" onclick="document.getElementById('overview').scrollIntoView({behavior:'smooth'})">專案概覽</button>
       <button class="btn btn-secondary" onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">查看所有遊戲</button>
@@ -302,6 +302,12 @@ code { font-family: 'Space Grotesk', monospace; }
         <div class="badges"><span class="badge badge-tech">Web Audio API</span><span class="badge badge-tech">Procedural</span></div>
       </article>
       <article class="card fade-in delay-6">
+        <span class="card-icon">🎯</span>
+        <h3>每日目標系統</h3>
+        <p>每位玩家每天自動生成 3 個專屬目標（確定性雜湊種子），提交分數後即時判定完成。分數型目標支援越高/越低越好雙向判定，時間型目標按完成時間判定</p>
+        <div class="badges"><span class="badge badge-db">Deterministic</span><span class="badge badge-tech">Auto-complete</span></div>
+      </article>
+      <article class="card fade-in">
         <span class="card-icon">📱</span>
         <h3>響應式暗色 UI</h3>
         <p>桌機/平板/手機完美適配。全螢幕模式（真全螢幕 + 偽全螢幕降級）。觸控/鍵盤/滑鼠多重輸入支援</p>
@@ -607,7 +613,7 @@ code { font-family: 'Space Grotesk', monospace; }
       <article class="card fade-in">
         <span class="card-icon">🗄️</span>
         <h3>資料庫 & Supabase</h3>
-        <p><strong>5 張表：</strong>players、games、game_scores、player_stats、game_sessions</p>
+        <p><strong>6 張表：</strong>players、games、game_scores、player_stats、game_sessions、daily_goals</p>
         <p><strong>RLS 全開無公開策略：</strong>Publishable key 無法直接讀寫，所有寫入走 Service Role Key (Admin Client)。<code>safe_players</code> 視圖隱藏密碼雜湊</p>
       </article>
       <article class="card fade-in">
@@ -630,6 +636,12 @@ code { font-family: 'Space Grotesk', monospace; }
         <p><strong>去重：</strong>ROW_NUMBER() PARTITION BY player_id 取最佳單筆</p>
       </article>
       <article class="card fade-in">
+        <span class="card-icon">🎯</span>
+        <h3>每日目標系統</h3>
+        <p><strong>生成：</strong>GET /api/goals/daily — 以 md5(playerId + 日期) 為種子，確定性選出 3 款遊戲並在合理區間內生成目標值，同一天結果恆定</p>
+        <p><strong>判定：</strong>分數提交後自動觸發 — 分數型目標依 lower_is_better 方向比較，時間型目標比完成時間；complete 後永久標記，跨日自動重置</p>
+      </article>
+      <article class="card fade-in">
         <span class="card-icon">🔊</span>
         <h3>音效系統</h3>
         <p><strong>架構：</strong>SoundProvider Context → SoundManager 單例 → AudioContext → Master/SFX/Music Gain 節點</p>
@@ -643,7 +655,7 @@ code { font-family: 'Space Grotesk', monospace; }
 │   ├── (public)/  # 首頁、遊戲列表、排行榜、登入註冊
 │   ├── (protected)/ # 個人資料、統計
 │   ├── games/     # 12 個遊戲頁面
-│   └── api/       # REST 端點 (auth/scores/leaderboard/players)
+│   └── api/       # REST 端點 (auth/scores/leaderboard/players/goals)
 ├── components/    # 共用 UI (導航、卡片、按鈕、音量)
 ├── features/      # 每款遊戲一資料夾 (logic.ts + *-game.tsx)
 ├── lib/           # 核心庫 (auth/db/sound/validation)
@@ -685,7 +697,7 @@ code { font-family: 'Space Grotesk', monospace; }
       <article class="card fade-in"><h3>1. 推送到 GitHub</h3><p>將專案推送至 GitHub 倉庫</p></article>
       <article class="card fade-in"><h3>2. Vercel 匯入</h3><p>在 Vercel 匯入專案，自動偵測 Next.js 設定</p></article>
       <article class="card fade-in"><h3>3. 環境變數</h3><p>在 Project → Settings → Environment Variables 加入 6 個必要變數 (見下表)</p></article>
-      <article class="card fade-in"><h3>4. 執行遷移</h3><p>在生產環境 Supabase SQL Editor 依序執行 9 個遷移檔 (0001-0009)</p></article>
+      <article class="card fade-in"><h3>4. 執行遷移</h3><p>在生產環境 Supabase SQL Editor 依序執行 10 個遷移檔 (0001-0010)</p></article>
       <article class="card fade-in"><h3>5. 部署完成</h3><p>Vercel 自動建置部署，獲得生產環境網址</p></article>
     </div>
     <div class="table-wrap" style="margin-top: 40px;">
@@ -709,7 +721,7 @@ code { font-family: 'Space Grotesk', monospace; }
   <div class="container">
     <p style="font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">MiniGames Platform</p>
     <p>使用 Next.js 14 + TypeScript + Supabase + Tailwind CSS 構建</p>
-    <p style="margin-top:16px;font-size:0.875rem;">12 款遊戲 • 自定認證 • 全球排行榜 • 反作弊 • 程序化音效</p>
+    <p style="margin-top:16px;font-size:0.875rem;">12 款遊戲 • 自定認證 • 全球排行榜 • 反作弊 • 程序化音效 • 每日目標</p>
     <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;font-size:0.875rem;">
       <a href="https://github.com/rabbitcoin999/minigameproject" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--fg);transition:all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
